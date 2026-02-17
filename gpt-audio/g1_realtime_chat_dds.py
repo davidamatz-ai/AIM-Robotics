@@ -43,7 +43,7 @@ SYSTEM_PROMPT_NAME = "G1_ROBOT"  # ← 원하는 프롬프트로 변경
 MIC_RATE = 24000
 MIC_CHANNELS = 1
 MIC_CHUNK = 2400  # 100ms chunks for better efficiency
-MIC_NAME_PATTERNS = ["N550", "ABKO", "USB"]
+MIC_NAME_PATTERNS = ["N550", "ABKO", "USB", "Headset", "Microphone"]
 
 # ============================================================
 # Load System Prompt
@@ -74,10 +74,17 @@ class RateConverter24kTo16k:
 # Helper: Find microphone
 # ============================================================
 def find_microphone_device():
-    """Find USB microphone by name pattern"""
-    print("🔍 Searching for USB microphone...")
+    """Find microphone by name pattern or environment variable"""
+    # 1. Check environment variable override
+    env_mic = os.getenv("MIC_DEVICE")
+    if env_mic:
+        print(f"✅ Using microphone from MIC_DEVICE env: {env_mic}")
+        return env_mic
+
+    print("🔍 Searching for microphone...")
     try:
         output = subprocess.check_output(['arecord', '-l'], universal_newlines=True)
+        found_devices = []
 
         for line in output.split('\n'):
             match = re.search(r'card (\d+):\s+(\S+)\s+\[([^\]]+)\].*device (\d+)', line)
@@ -86,14 +93,24 @@ def find_microphone_device():
                 card_name = match.group(3)
                 device_num = match.group(4)
 
+                device_string = f"plughw:CARD={card_id},DEV={device_num}"
+                found_devices.append((card_id, card_name, device_string))
+
                 for pattern in MIC_NAME_PATTERNS:
-                    if pattern in card_name or pattern in card_id:
-                        device_string = f"plughw:CARD={card_id},DEV={device_num}"
+                    if pattern.lower() in card_name.lower() or pattern.lower() in card_id.lower():
                         print(f"✅ Found: {card_name}")
                         print(f"   Device: {device_string}")
                         return device_string
 
-        print("❌ No USB microphone found")
+        if found_devices:
+            print("❌ No matching microphone found")
+            print("\n💡 Available capture devices:")
+            for cid, cn, ds in found_devices:
+                print(f"   - {cn} (ID: {cid}) -> Device: {ds}")
+            print("\n💡 Tip: Set MIC_DEVICE environment variable to use a specific device")
+        else:
+            print("❌ No ALSA capture devices found")
+
         return None
     except Exception as e:
         print(f"❌ Error finding microphone: {e}")
