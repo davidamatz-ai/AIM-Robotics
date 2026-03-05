@@ -10,11 +10,14 @@ from dotenv import load_dotenv
 load_dotenv()
 
 # ============================================================
-# OpenAI API Configuration
+# AI API Configuration
 # ============================================================
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
 OPENAI_MODEL = os.getenv("OPENAI_REALTIME_MODEL", "gpt-realtime")
 OPENAI_VOICE = os.getenv("OPENAI_REALTIME_VOICE", "cedar")
+
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.0-flash-exp")
 
 # ============================================================
 # RealSense Camera Configuration
@@ -34,7 +37,9 @@ SEND_IMAGES = True  # Set to False to disable vision temporarily
 # ============================================================
 # Audio Configuration
 # ============================================================
-AUDIO_RATE = 24000  # OpenAI Realtime API uses 24kHz
+AUDIO_RATE = 24000  # Default (OpenAI Realtime API uses 24kHz)
+AUDIO_IN_RATE = 16000  # Gemini Live expects 16kHz
+AUDIO_OUT_RATE = 24000 # Gemini Live returns 24kHz
 AUDIO_CHANNELS = 1
 S16LE_BYTES = 2
 
