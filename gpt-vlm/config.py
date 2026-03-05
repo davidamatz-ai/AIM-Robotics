@@ -4,9 +4,16 @@ Configuration for GPT Vision + RealSense Integration
 """
 
 # ============================================================
-# OpenAI API Settings
+# AI API Settings
 # ============================================================
+import os
+from dotenv import load_dotenv
+load_dotenv()
+
 OPENAI_MODEL = "gpt-5-chat-latest"  # Options: "gpt-4o", "gpt-4o-mini", "gpt-5-chat-latest"
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.0-flash-exp")
+
 IMAGE_DETAIL = "low"  # Options: "low", "high", "auto"
 MAX_TOKENS = 300  # Maximum tokens in response
 TEMPERATURE = 0.7  # 0.0-2.0, higher = more creative

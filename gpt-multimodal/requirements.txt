@@ -4,3 +4,4 @@ pyalsaaudio
 pyrealsense2
 opencv-python
 numpy
+google-genai
